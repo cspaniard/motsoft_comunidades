@@ -1,0 +1,84 @@
+# =========================
+# Python
+# =========================
+
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+.env/
+
+# Python packaging
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Test / coverage
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+
+
+# =========================
+# PyCharm / JetBrains
+# =========================
+
+.idea/
+
+# JetBrains local workspace files
+*.iml
+
+# =========================
+# Odoo
+# =========================
+
+# Odoo generated files
+*.pyc
+
+# Odoo filestore / sessions
+filestore/
+sessions/
+
+# Logs
+*.log
+
+# PID files
+*.pid
+
+# =========================
+# OS
+# =========================
+
+.DS_Store
+Thumbs.db
+
+# =========================
+# Environment / secrets
+# =========================
+
+.env
+.env.*
+!.env.example
+
+# Local Odoo configuration
+# Ignora esto SOLO si tu config contiene credenciales/local settings
+# odoo.conf
+
+# =========================
+# Temporary files
+# =========================
+
+*.tmp
+*.swp
+*.swo
+*~

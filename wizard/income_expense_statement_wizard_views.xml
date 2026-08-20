@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_income_expense_statement_wizard_form" model="ir.ui.view">
+        <field name="name">motsoft.income.expense.statement.wizard.form</field>
+        <field name="model">motsoft.income.expense.statement.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Extracto de Cuentas">
+                <group>
+                    <field name="company_id"/>
+                    <field name="date_start"/>
+                    <field name="date_end"/>
+                </group>
+                <footer>
+                    <button name="action_print_report" string="Imprimir PDF" type="object" class="btn-primary"/>
+                    <button string="Cancelar" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_income_expense_statement_wizard" model="ir.actions.act_window">
+        <field name="name">Extracto de Cuentas</field>
+        <field name="res_model">motsoft.income.expense.statement.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="menu_income_expense_statement"
+              name="Extracto de Cuentas"
+              parent="account.menu_finance_reports"
+              action="action_income_expense_statement_wizard"
+              sequence="0"/>
+</odoo>

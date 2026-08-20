@@ -1,0 +1,270 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="paperformat_income_expense_statement" model="report.paperformat">
+        <field name="name">Extracto de Cuentas - Comunidades</field>
+        <field name="default" eval="False"/>
+        <field name="format">A4</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">10</field>
+        <field name="margin_bottom">10</field>
+        <field name="margin_left">10</field>
+        <field name="margin_right">10</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">0</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <!-- ========================================================= -->
+    <!-- ACCIÓN DEL INFORME                                       -->
+    <!-- ========================================================= -->
+
+    <record id="action_income_expense_statement" model="ir.actions.report">
+        <field name="name">Extracto de Cuentas</field>
+        <field name="model">motsoft.income.expense.statement.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">motsoft_comunidades.income_expense_statement</field>
+        <field name="report_file">motsoft_comunidades.income_expense_statement</field>
+
+        <field name="paperformat_id"
+               ref="motsoft_comunidades.paperformat_income_expense_statement"/>
+
+        <field name="print_report_name">'Extracto Cuentas_' + object.date_start.strftime('%Y-%m-%d') + '_' + object.date_end.strftime('%Y-%m-%d')</field>
+    </record>
+
+
+    <!-- ========================================================= -->
+    <!-- TEMPLATE                                                  -->
+    <!-- ========================================================= -->
+
+    <template id="income_expense_statement">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="wizard">
+                <t t-call="web.basic_layout">
+                    <div class="page">
+                        <style>
+                            .keep-together {
+                            page-break-inside: avoid !important;
+                            break-inside: avoid !important;
+                            }
+
+                            .keep-together table {
+                            page-break-inside: avoid !important;
+                            break-inside: avoid !important;
+                            }
+
+                            .keep-together thead {
+                            display: table-header-group;
+                            }
+                        </style>
+
+                        <!-- ================================================= -->
+                        <!-- CABECERA DE EMPRESA                              -->
+                        <!-- ================================================= -->
+
+                        <h2>
+                            <span t-esc="company.name"/>
+                        </h2>
+
+                        <div t-if="company.partner_id.street">
+                            <span t-esc="company.partner_id.street"/>
+                        </div>
+
+                        <div t-if="company.partner_id.street2">
+                            <span t-esc="company.partner_id.street2"/>
+                        </div>
+
+                        <div>
+                            <span t-if="company.partner_id.zip"
+                                  t-esc="company.partner_id.zip"/>
+                            <span t-if="company.partner_id.city"
+                                  t-esc="company.partner_id.city"/>
+                        </div>
+
+                        <div t-if="company.partner_id.state_id">
+                            <span t-esc="company.partner_id.state_id.name"/>
+                        </div>
+
+                        <br/>
+
+                        <!-- ================================================= -->
+                        <!-- TÍTULO                                            -->
+                        <!-- ================================================= -->
+
+                        <h2 class="text-center">
+                            Extracto de Cuentas con Conceptos Detallados
+                        </h2>
+
+                        <h3 class="text-center">
+                            del
+                            <span t-esc="date_start.strftime('%d/%m/%Y')"/>
+                            al
+                            <span t-esc="date_end.strftime('%d/%m/%Y')"/>
+                        </h3>
+
+                        <br/>
+
+                        <!-- ================================================= -->
+                        <!-- INGRESOS                                           -->
+                        <!-- ================================================= -->
+                        <h3>
+                            Ingresos en Periodo Indicado
+                        </h3>
+
+                        <table class="table table-sm table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>
+                                        Concepto
+                                    </th>
+                                    <th class="text-end">
+                                        Importe
+                                    </th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                <tr>
+                                    <td>Recibos puestos al cobro</td>
+                                    <td class="text-end">
+                                        <span t-esc="receipts_total_formatted"/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Recibos Pendientes</td>
+                                    <td class="text-end">
+                                        <span t-esc="receipts_pending_formatted"/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Ingresos en el Periodo</td>
+                                    <td class="text-end">
+                                        <span t-esc="receipts_collected_formatted"/>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <br/>
+
+                        <!-- ================================================= -->
+                        <!-- PAGOS POR ADELANTADO                             -->
+                        <!-- ================================================= -->
+                        <h3>Pagos Adelantados de Vecinos</h3>
+
+                        <table class="table table-sm table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>Concepto</th>
+                                    <th class="text-end">Importe</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Saldo a favor antes del Periodo</td>
+                                    <td class="text-end">
+                                        <span t-esc="previous_prepayment_balance_formatted"/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Pagos adelantados para ser aplicados en el Próximo Periodo</td>
+                                    <td class="text-end">
+                                        <span t-esc="new_prepayments_in_period_formatted"/>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <br/>
+
+                        <!-- ================================================= -->
+                        <!-- GASTOS                                             -->
+                        <!-- ================================================= -->
+
+                        <h3>Gastos en el Periodo Indicado</h3>
+
+                        <t t-if="expense_groups">
+                            <t t-foreach="expense_groups" t-as="group">
+                                <div class="keep-together">
+                                    <h4>
+                                        <span t-esc="group['name']"/>
+                                    </h4>
+
+                                    <table class="table table-sm table-bordered">
+                                        <thead>
+                                            <tr>
+                                                <th>Fecha</th>
+                                                <th class="text-end">Total</th>
+                                            </tr>
+                                        </thead>
+
+                                        <tbody>
+                                            <t t-foreach="group['lines']" t-as="line">
+                                                <tr>
+                                                    <td>
+                                                        <span t-esc="line['line_date'].strftime('%d/%m/%Y')"/>
+                                                    </td>
+
+                                                    <td class="text-end">
+                                                        <span t-esc="line['total_formatted']"/>
+                                                    </td>
+                                                </tr>
+                                            </t>
+
+                                            <tr>
+                                                <td class="text-end">
+                                                    <strong>Total del grupo</strong>
+                                                </td>
+
+                                                <td class="text-end">
+                                                    <strong t-esc="group['total_formatted']"/>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                    <br/>
+                                </div>
+                            </t>
+                        </t>
+
+
+                        <!-- ================================================= -->
+                        <!-- RESUMEN                                          -->
+                        <!-- ================================================= -->
+                        <h3>Resumen</h3>
+                        <table class="table table-sm table-bordered">
+                            <tbody>
+                                <tr>
+                                    <td>Saldo Periodo Anterior</td>
+                                    <td class="text-end"
+                                        style="width: 150px;">
+                                        <span t-esc="previous_balance_formatted"/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Ingresos en el Periodo Indicado</td>
+                                    <td class="text-end">
+                                        <span t-esc="receipts_collected_formatted"/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Gastos en el Periodo Indicado</td>
+                                    <td class="text-end">
+                                        <span t-esc="payments_total_formatted"/>
+                                    </td>
+                                </tr>
+                                <tr class="table-active">
+                                    <td>
+                                        <strong>Saldo Tesorería al Final del Periodo</strong>
+                                    </td>
+                                    <td class="text-end">
+                                        <strong t-esc="final_balance_formatted"/>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+</odoo>
